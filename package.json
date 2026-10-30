@@ -1,0 +1,9 @@
+{
+  "name":"motionvault",
+  "version":"0.1.6",
+  "private":true,
+  "type":"module",
+  "scripts":{"build":"node build.mjs","test":"node --test tests/*.test.mjs","typecheck":"node typecheck.mjs","preview":"node preview-server.mjs"},
+  "dependencies":{"react":"19.3.0","react-dom":"19.3.0","zod":"4.6.5"},
+  "devDependencies":{"esbuild":"0.28.2","typescript":"7.0.2","@types/chrome":"0.2.9","@types/node":"26.6.0","@types/react":"19.3.0","@types/react-dom":"19.3.0"}
+}

@@ -1,0 +1,21 @@
+export {};
+let tabId:number|undefined;
+const status=document.querySelector<HTMLElement>('#status')!;
+const pick=document.querySelector<HTMLButtonElement>('#pick')!;
+document.querySelector('#version')!.textContent='v'+chrome.runtime.getManifest().version;
+pick.disabled=true;
+void chrome.tabs.query({active:true,currentWindow:true}).then(([tab])=>{
+  tabId=tab?.id;document.querySelector('#url')!.textContent=tab?.url||'Open a normal website first.';
+  pick.disabled=tabId===undefined||!/^https?:/.test(tab?.url||'');
+  if(pick.disabled)status.textContent='Open an HTTP(S) website first.';
+}).catch(e=>{status.textContent=String(e.message||e);});
+pick.addEventListener('click',()=>{void(async()=>{
+  if(tabId===undefined)throw new Error('Open a website first.');
+  pick.disabled=true;status.textContent='Starting picker on the page…';
+  const response=await chrome.runtime.sendMessage({type:'START_MOTION',tabId});
+  if(!response?.ok)throw new Error(response?.error||'Extension did not respond. Reload MotionVault, then refresh the website.');
+  if(response.pickerReady!==true)throw new Error('Picker visibility was not confirmed. Reload MotionVault, then refresh the website.');
+  window.close();
+})().catch(e=>{pick.disabled=false;status.textContent=String(e.message||e);});});
+document.querySelector('#library')!.addEventListener('click',()=>void chrome.tabs.create({url:chrome.runtime.getURL('library.html')}));
+
